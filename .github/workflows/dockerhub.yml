@@ -10,10 +10,11 @@ on:
       - multiarch
   workflow_dispatch:
 env:
+  REPO_NAME: ${{ github.event.repository.name }}
   # The name of the Docker image to be built and pushed to GHCR
   # The image name is derived from the GitHub repository name and the GitHub Container Registry (GHCR) URL.
   # The image name will be in the format: ghcr.io/<owner>/<repo>
-  OCI_IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/${{ github.repository }}
+  OCI_IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/${{ env.REPO_NAME }}
 
 jobs:
   build:
@@ -46,6 +47,7 @@ jobs:
             type=org.opencontainers.image.description,value=${{ github.event.repository.description || 'No description provided' }}
           tags: |
             type=raw,value=latest,enable=${{ github.ref_name == 'main' }}
+            type=raw,value=dev,enable=${{ github.ref_name != 'main' }}
 
       - name: Set up Docker Context for Buildx
         # This step sets up a Docker context for Buildx.
@@ -87,9 +89,9 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
-          outputs: type=image,name=${{ github.repository }},push-by-digest=true,name-canonical=true,push=true,oci-mediatypes=true
-          cache-from: type=gha,scope=${{ github.repository }}-${{ github.ref_name }}-${{ matrix.platform }}
-          cache-to: type=gha,scope=${{ github.repository }}-${{ github.ref_name }}-${{ matrix.platform }}
+          outputs: type=image,name=${{ env.OCI_IMAGE }},push-by-digest=true,name-canonical=true,push=true,oci-mediatypes=true
+          cache-from: type=gha,scope=${{ env.OCI_IMAGE }}-${{ github.ref_name }}-${{ matrix.platform }}
+          cache-to: type=gha,scope=${{ env.OCI_IMAGE }}-${{ github.ref_name }}-${{ matrix.platform }}
 
       - name: Export digest
         # This step exports the digest of the built image to a file.
