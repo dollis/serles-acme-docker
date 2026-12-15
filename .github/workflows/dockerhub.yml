@@ -32,7 +32,6 @@ jobs:
       - id: push
         name: Push
         run: |
-          docker image push ${{ vars.DOCKERHUB_USERNAME }}/serles-acme:1.1.0
           docker image push ${{ vars.DOCKERHUB_USERNAME }}/serles-acme:latest
       - id: update
         name: Update
